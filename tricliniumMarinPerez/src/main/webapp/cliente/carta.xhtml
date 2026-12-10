@@ -1,0 +1,135 @@
+<ui:composition template="/WEB-INF/template/template.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+	xmlns:h="http://xmlns.jcp.org/jsf/html"
+	xmlns:f="http://xmlns.jcp.org/jsf/core"
+	xmlns:p="http://primefaces.org/ui">
+
+	<!-- Título de la pestaña del navegador -->
+	<ui:define name="title">TricliniUM - Carta del restaurante</ui:define>
+
+	<!-- Marcado Buscar restaurantes -->
+	<ui:param name="estiloBuscar" value="current" />
+
+	<!-- Recibe el id del restaurante por la URL y carga su carta -->
+	<ui:define name="metadata">
+		<f:metadata>
+			<!-- El valor del parámetro id de la URL se guarda en el bean -->
+			<f:viewParam name="id" value="#{cartaRestauranteBean.idRestaurante}" />
+			<!-- Con el id ya guardado, el bean busca el restaurante y sus platos -->
+			<f:viewAction action="#{cartaRestauranteBean.cargar}" />
+		</f:metadata>
+	</ui:define>
+
+	<ui:define name="content">
+		<p:card styleClass="tarjeta-pagina">
+			<f:facet name="title">
+				<i class="pi pi-book" /> Carta del restaurante
+			</f:facet>
+			<!-- Solo se muestra si el restaurante existe -->
+			<f:facet name="subtitle">
+				<h:outputText rendered="#{cartaRestauranteBean.encontrado}"
+					value="#{cartaRestauranteBean.nombreRestaurante} · #{cartaRestauranteBean.direccionRestaurante} · #{cartaRestauranteBean.tipoCocina}" />
+			</f:facet>
+
+			<!-- Un solo formulario -->
+			<h:form id="formCarta">
+				<!-- Aquí salen los mensajes de error del bean -->
+				<p:messages id="mensajes" closable="true" />
+
+				<!-- Con Enter se pulsa el botón Filtrar -->
+				<p:defaultCommand target="botonFiltrar" />
+
+				<!-- Filtros de la carta, solo si el restaurante existe -->
+				<p:panelGrid columns="2" styleClass="formulario-alta"
+					rendered="#{cartaRestauranteBean.encontrado}">
+
+					<!-- Texto: se busca en el nombre o la descripción del plato -->
+					<p:outputLabel for="texto" value="Texto" />
+					<p:inputText id="texto" value="#{cartaRestauranteBean.texto}" />
+
+					<!-- Categoría: solo las que existen en esta carta, Todas significa que no se filtra -->
+					<p:outputLabel for="categoria" value="Categoría" />
+					<p:selectOneMenu id="categoria" value="#{cartaRestauranteBean.categoria}">
+						<!-- Opción sin valor (null): el servicio no filtra por categoría -->
+						<f:selectItem itemLabel="Todas" itemValue="#{null}" noSelectionOption="true" />
+						<f:selectItems value="#{cartaRestauranteBean.categorias}" />
+					</p:selectOneMenu>
+
+					<!-- Precio máximo: los platos que valgan eso o menos -->
+					<p:outputLabel for="precioMax" value="Precio máximo" />
+					<p:inputNumber id="precioMax" value="#{cartaRestauranteBean.precioMax}"
+						decimalPlaces="2" decimalSeparator="," thousandSeparator="."
+						symbol=" €" symbolPosition="s" minValue="0" maxValue="9999.99" />
+				</p:panelGrid>
+
+				<!-- Botones del formulario -->
+				<div class="botones-formulario">
+					
+					<!-- Envía los filtros al bean y repinta el formulario con los platos -->
+					<p:commandButton id="botonFiltrar" value="Filtrar" icon="pi pi-filter"
+						action="#{cartaRestauranteBean.buscar}" update="@form"
+						rendered="#{cartaRestauranteBean.encontrado}" />
+						
+					<!-- process="@this" no envía los campos, solo ejecuta el método limpiar -->
+					<p:commandButton value="Limpiar" icon="pi pi-times"
+						action="#{cartaRestauranteBean.limpiar}" update="@form"
+						process="@this" resetValues="true" styleClass="ui-button-secondary"
+						rendered="#{cartaRestauranteBean.encontrado}" />
+						
+					<!-- Es solo navegar, no hay que enviar ningún formulario -->
+					<p:button value="Volver a la búsqueda" icon="pi pi-arrow-left"
+						outcome="/cliente/buscar.xhtml" styleClass="ui-button-secondary" />
+				</div>
+
+				<!-- Tabla de platos, solo si el restaurante existe -->
+				<!-- var="p" es el plato de cada fila; el paginador se oculta si todo cabe en una página -->
+				<p:dataTable id="tablaPlatos" var="p"
+					value="#{cartaRestauranteBean.platos}"
+					rendered="#{cartaRestauranteBean.encontrado}"
+					emptyMessage="No hay ningún plato que cumpla los filtros."
+					paginator="true" rows="10" paginatorPosition="bottom"
+					paginatorAlwaysVisible="false" stripedRows="true"
+					styleClass="tabla-restaurantes">
+
+					<!-- Cabecera con el número de platos encontrados -->
+					<f:facet name="header">
+						<span>
+							<i class="pi pi-list" />
+							#{cartaRestauranteBean.platos.size()} plato(s)
+						</span>
+					</f:facet>
+
+					<!-- Cada columna se puede ordenar pulsando en su cabecera (sortBy) -->
+					<p:column headerText="Nombre" sortBy="#{p.nombre}">
+						<h:outputText value="#{p.nombre}" styleClass="nombre-restaurante" />
+					</p:column>
+
+					<p:column headerText="Descripción">
+						<h:outputText value="#{p.descripcion}" />
+					</p:column>
+
+					<!-- La categoría como una etiqueta de color -->
+					<p:column headerText="Categoría" sortBy="#{p.categoria}" style="width: 10em">
+						<p:tag value="#{p.categoria}" rounded="true" styleClass="etiqueta-cocina" />
+					</p:column>
+
+					<!-- Precio con formato(dos decimales y símbolo €) -->
+					<p:column headerText="Precio" sortBy="#{p.precio}"
+						style="width: 9em; text-align: right">
+						<h:outputText value="#{p.precio}">
+							<f:convertNumber type="currency" currencySymbol="€" locale="es_ES"
+								minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+					</p:column>
+					
+					<!-- Identificador del plato -->
+					<p:column headerText="Id" style="width: 13em">
+						<h:outputText value="#{p.id}" styleClass="columna-id" />
+					</p:column>
+					
+				</p:dataTable>
+			</h:form>
+		</p:card>
+	</ui:define>
+</ui:composition>

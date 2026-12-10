@@ -1,0 +1,144 @@
+<ui:composition template="/WEB-INF/template/template.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+	xmlns:h="http://xmlns.jcp.org/jsf/html"
+	xmlns:f="http://xmlns.jcp.org/jsf/core"
+	xmlns:p="http://primefaces.org/ui">
+
+	<!-- Título de la pestaña del navegador -->
+	<ui:define name="title">TricliniUM - Buscar restaurantes</ui:define>
+
+	<!-- Marca la opción del menú como seleccionada -->
+	<ui:param name="estiloBuscar" value="current" />
+
+	<!-- Al entrar en la página se cargan todos los restaurantes -->
+	<ui:define name="metadata">
+		<f:metadata>
+			<!-- Llama al método cargar que busca sin criterios -->
+			<f:viewAction action="#{buscarRestaurantesBean.cargar}" />
+		</f:metadata>
+	</ui:define>
+
+	<!-- Contenido que se pinta dentro de la plantilla -->
+	<ui:define name="content">
+		<!-- Tarjeta que envuelve toda la página -->
+		<p:card styleClass="tarjeta-pagina">
+			<f:facet name="title">
+				<i class="pi pi-search" /> Buscar restaurantes
+			</f:facet>
+			<f:facet name="subtitle">
+				Hola, #{sesionBean.usuario}. Encuentra restaurantes por nombre, dirección, tipo de cocina o precio.
+			</f:facet>
+
+			<!-- Un solo formulario-->
+			<h:form id="formBuscar">
+				<!-- Aquí salen los mensajes de error del bean -->
+				<p:messages id="mensajes" closable="true" />
+
+				<!-- Con Enter se pulsa el botón Buscar -->
+				<p:defaultCommand target="botonBuscar" />
+
+				<!-- Criterios de búsqueda: etiqueta a la izquierda, campo a la derecha -->
+				<p:panelGrid columns="2" styleClass="formulario-alta">
+
+					<!-- Nombre: coincidencia parcial, sin distinguir mayúsculas -->
+					<p:outputLabel for="nombre" value="Nombre" />
+					<p:inputText id="nombre" value="#{buscarRestaurantesBean.nombre}" />
+
+					<!-- Dirección: coincidencia parcial, sin distinguir mayúsculas -->
+					<p:outputLabel for="direccion" value="Dirección" />
+					<p:inputText id="direccion" value="#{buscarRestaurantesBean.direccion}" />
+
+					<!-- Tipo de cocina: coincidencia exacta, Cualquiera significa que no se filtra -->
+					<p:outputLabel for="tipoCocina" value="Tipo de cocina" />
+					<p:selectOneMenu id="tipoCocina" value="#{buscarRestaurantesBean.tipoCocina}">
+						<!-- Opción sin valor (null): el servicio no filtra por tipo de cocina -->
+						<f:selectItem itemLabel="Cualquiera" itemValue="#{null}" noSelectionOption="true" />
+						<!-- Resto de opciones: los valores del enumerado TipoCocina -->
+						<f:selectItems value="#{buscarRestaurantesBean.tiposCocina}" />
+					</p:selectOneMenu>
+
+					<!-- Precio medio máximo: opcional, no admite negativos -->
+					<p:outputLabel for="precioMax" value="Precio medio máximo" />
+					<p:inputNumber id="precioMax" value="#{buscarRestaurantesBean.precioMedioMax}"
+						decimalPlaces="2" decimalSeparator="," thousandSeparator="."
+						symbol=" €" symbolPosition="s" minValue="0" maxValue="9999.99" />
+				</p:panelGrid>
+
+				<!-- Botones del formulario -->
+				<div class="botones-formulario">
+					
+					<!-- Envía los criterios al bean y repinta el formulario con los resultados -->
+					<p:commandButton id="botonBuscar" value="Buscar" icon="pi pi-search"
+						action="#{buscarRestaurantesBean.buscar}" update="@form" />
+						
+					<!-- resetValues borra lo que haya escrito el usuario en los campos -->
+					<p:commandButton value="Limpiar" icon="pi pi-times"
+						action="#{buscarRestaurantesBean.limpiar}" update="@form"
+						process="@this" resetValues="true" styleClass="ui-button-secondary" />
+				</div>
+
+				<!-- Tabla de resultados -->
+				<!-- var="r" es el restaurante de cada fila; el paginador se oculta si todo cabe en una página -->
+				<p:dataTable id="tablaResultados" var="r"
+					value="#{buscarRestaurantesBean.resultados}"
+					emptyMessage="No hay ningún restaurante que cumpla los criterios."
+					paginator="true" rows="10" paginatorPosition="bottom"
+					paginatorAlwaysVisible="false" stripedRows="true"
+					styleClass="tabla-restaurantes">
+
+					<!-- Cabecera con el número de restaurantes encontrados -->
+					<f:facet name="header">
+						<span>
+							<i class="pi pi-list" />
+							#{buscarRestaurantesBean.resultados.size()} restaurante(s) encontrado(s)
+						</span>
+					</f:facet>
+
+					<!-- Cada columna se puede ordenar pulsando en su cabecera (sortBy) -->
+					<p:column headerText="Nombre" sortBy="#{r.nombre}">
+						<h:outputText value="#{r.nombre}" styleClass="nombre-restaurante" />
+					</p:column>
+
+					<p:column headerText="Dirección" sortBy="#{r.direccion}">
+						<i class="pi pi-map-marker icono-tabla" />
+						<h:outputText value="#{r.direccion}" />
+					</p:column>
+
+					<!-- El tipo de cocina se muestra como una etiqueta de color -->
+					<p:column headerText="Tipo de cocina" sortBy="#{r.tipoCocina}" style="width: 10em">
+						<p:tag value="#{r.tipoCocina}" rounded="true" styleClass="etiqueta-cocina" />
+					</p:column>
+
+					<!-- Precio medio con formato de moneda; si no tiene platos en carta, no hay precio -->
+					<p:column headerText="Precio medio" sortBy="#{r.precioMedio}"
+						style="width: 9em; text-align: right">
+						<!-- Con precio: se muestra como moneda (dos decimales y símbolo €) -->
+						<h:outputText value="#{r.precioMedio}" rendered="#{r.precioMedio != null}">
+							<f:convertNumber type="currency" currencySymbol="€" locale="es_ES"
+								minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+						<!-- Sin precio medio (sin platos en carta): se muestra un texto en su lugar -->
+						<h:outputText value="Sin platos" rendered="#{r.precioMedio == null}"
+							styleClass="sin-precio" />
+					</p:column>
+					
+					<!-- Identificador del restaurante -->
+					<p:column headerText="Id" style="width: 13em">
+						<h:outputText value="#{r.id}" styleClass="columna-id" />
+					</p:column>
+					
+					<!-- Columna con las acciones de cada restaurante -->
+					<p:column headerText="Acciones" style="width: 10em">
+							<!-- Lleva a la carta con el id de este restaurante en la URL -->
+							<p:button value="Ver carta" icon="pi pi-book"
+							outcome="/cliente/carta.xhtml" styleClass="ui-button-sm">
+								<!-- r.id es el id del restaurante de esa fila -->
+								<f:param name="id" value="#{r.id}" />
+							</p:button>
+					</p:column>
+				</p:dataTable>
+			</h:form>
+		</p:card>
+	</ui:define>
+</ui:composition>

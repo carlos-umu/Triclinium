@@ -1,0 +1,102 @@
+<ui:composition template="/WEB-INF/template/template.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+	xmlns:h="http://xmlns.jcp.org/jsf/html"
+	xmlns:f="http://xmlns.jcp.org/jsf/core"
+	xmlns:p="http://primefaces.org/ui">
+
+	<!-- Texto de la pestaña del navegador -->
+	<ui:define name="title">TricliniUM - Nuevo restaurante</ui:define>
+
+	<!-- Cambia la opción marcada a Nuevo restaurante en la topbar -->
+	<ui:param name="estiloNuevoRestaurante" value="current" />
+
+	<!-- Contenido dentro de la plantilla -->
+	<ui:define name="content">
+
+		<!-- Tarjeta con título y subtítulo -->
+		<p:card styleClass="tarjeta-pagina">
+			<f:facet name="title">
+				<i class="pi pi-plus-circle" /> Nuevo restaurante
+			</f:facet>
+			<f:facet name="subtitle">
+				Rellena los datos de tu restaurante. Los campos con * son obligatorios.
+			</f:facet>
+
+			
+			<!-- Formulario para mandar al servidor -->
+			<h:form id="formAlta">
+
+				<!-- Zona donde se muestran los errores -->
+				<p:messages id="mensajes" closable="true" />
+
+				<!-- panelGrid con 2 columnas: etiqueta izq campo der -->
+				<p:panelGrid columns="2" layout="tabular" styleClass="formulario-alta">
+
+					<!-- Campo Nombre , es requerido-->
+					<p:outputLabel for="nombre" value="Nombre" />
+					<p:inputText id="nombre" value="#{altaRestauranteBean.nombre}"
+						required="true" requiredMessage="El nombre es obligatorio." />
+
+					<!-- Campo Tipo de cocina, un desplegable , es requerido -->
+					<p:outputLabel for="tipoCocina" value="Tipo de cocina" />
+					
+					<p:selectOneMenu id="tipoCocina" value="#{altaRestauranteBean.tipoCocina}"
+						required="true" requiredMessage="Debes elegir un tipo de cocina.">
+						<f:selectItem itemLabel="Selecciona una opción" itemValue="#{null}"
+							noSelectionOption="true" />
+						<f:selectItems value="#{altaRestauranteBean.tiposCocina}" />
+					</p:selectOneMenu>
+
+					<!-- Campo Descripción, es requerido rows 3 para varias lineas -->
+					<p:outputLabel for="descripcion" value="Descripción" />
+					<p:inputTextarea id="descripcion" value="#{altaRestauranteBean.descripcion}"
+						rows="3" required="true" requiredMessage="La descripción es obligatoria." />
+
+					<!-- Campo Teléfono -->
+					<p:outputLabel for="telefono" value="Teléfono" />
+					<p:inputText id="telefono" value="#{altaRestauranteBean.telefono}"
+						required="true" requiredMessage="El teléfono es obligatorio." />
+
+					<!-- Campo Dirección postal -->
+					<p:outputLabel for="direccion" value="Dirección postal" />
+					<p:inputText id="direccion" value="#{altaRestauranteBean.direccion}"
+						required="true" requiredMessage="La dirección es obligatoria." />
+
+					<!-- Campo Latitud: el bean usa Double, así que JSF convierte el texto a número -->
+					<p:outputLabel for="latitud" value="Latitud" />
+					<p:inputText id="latitud" value="#{altaRestauranteBean.latitud}"
+						required="true" requiredMessage="La latitud es obligatoria."
+						converterMessage="La latitud debe ser un número con punto decimal (por ejemplo 37.98)."
+						validatorMessage="La latitud debe estar entre -90 y 90.">
+						<f:validateDoubleRange minimum="-90" maximum="90" />
+					</p:inputText>
+
+					<!-- Campo Longitud: igual que la latitud, pero con rango de -180 a 180 -->
+					<p:outputLabel for="longitud" value="Longitud" />
+					<p:inputText id="longitud" value="#{altaRestauranteBean.longitud}"
+						required="true" requiredMessage="La longitud es obligatoria."
+						converterMessage="La longitud debe ser un número con punto decimal (por ejemplo -1.13)."
+						validatorMessage="La longitud debe estar entre -180 y 180.">
+						<f:validateDoubleRange minimum="-180" maximum="180" />
+					</p:inputText>
+
+					<!-- Campo Horario: el único campo opcional, por eso no lleva required -->
+					<p:outputLabel for="horario" value="Horario" />
+					<p:inputText id="horario" value="#{altaRestauranteBean.horario}"
+						placeholder="Por ejemplo: L-D 12:00-23:00" />
+				</p:panelGrid>
+
+				<div class="botones-formulario">
+					<!-- Botón de enviar: valida los campos y, si todo está bien, llama al método crear del bean-->
+					<p:commandButton value="Crear restaurante" icon="pi pi-check"
+						action="#{altaRestauranteBean.crear}" update="mensajes" />
+
+					<!-- Botón de cancelar: enlace de navegación -->
+					<p:button value="Cancelar" icon="pi pi-times"
+						outcome="/propietario/restaurantes.xhtml" styleClass="ui-button-secondary" />
+				</div>
+			</h:form>
+		</p:card>
+	</ui:define>
+</ui:composition>

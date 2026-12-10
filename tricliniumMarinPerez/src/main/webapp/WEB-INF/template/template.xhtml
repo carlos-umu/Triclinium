@@ -1,0 +1,71 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://xmlns.jcp.org/jsf/html"
+	xmlns:f="http://xmlns.jcp.org/jsf/core"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+	xmlns:p="http://primefaces.org/ui">
+	<h:head>
+		<meta charset="utf-8" />		
+		<title><ui:insert name="title" /></title>
+		<h:outputStylesheet name="assets/css/main.css" />
+		<h:outputStylesheet name="css/triclinium.css" />	
+	</h:head>
+	<h:body class="homepage is-preload">
+        
+        <ui:insert name="metadata" />
+        
+		<div id="page-wrapper">
+			<section id="header">
+			<h1>
+				<a href="#{request.contextPath}/index.xhtml">TricliniUM</a>
+			</h1>
+			<!-- Nav: las opciones dependen del rol del usuario conectado -->
+			<nav id="nav">
+			<ul>
+				<!-- Sin sesión iniciada -->
+				<ui:fragment rendered="#{not sesionBean.logeado}">
+					<li class="#{estilo1}"><a href="#{request.contextPath}/index.xhtml">Inicio</a></li>
+				</ui:fragment>
+
+				<!-- Rol propietario -->
+				<ui:fragment rendered="#{sesionBean.propietario}">
+					<li class="#{estiloMisRestaurantes}"><a
+						href="#{request.contextPath}/propietario/restaurantes.xhtml">Mis restaurantes</a></li>
+						<!-- El propietario debe de poder crear un restuarante en cualquier pestaña-->
+						<li class= "#{estiloNuevoRestaurante}"><a href= "#{request.contextPath}/propietario/altaRestaurante.xhtml"> Nuevo restaurante </a></li>
+				</ui:fragment>
+
+				<!-- Rol cliente -->
+				<ui:fragment rendered="#{sesionBean.cliente}">
+					<li class="#{estiloBuscar}"><a
+						href="#{request.contextPath}/cliente/buscar.xhtml">Buscar restaurantes</a></li>
+				</ui:fragment>
+
+				<!-- Usuario conectado y cierre de sesión -->
+				<ui:fragment rendered="#{sesionBean.logeado}">
+					<li class="usuario-sesion"><i class="pi pi-user" /> #{sesionBean.usuario}
+						<span class="rol-sesion">(#{sesionBean.propietario ? 'propietario' : 'cliente'})</span></li>
+					<li><h:form id="formLogout" styleClass="form-logout">
+							<h:commandLink action="#{sesionBean.logout}" styleClass="enlace-logout">
+								<i class="pi pi-sign-out" /> Cerrar sesión
+							</h:commandLink>
+						</h:form></li>
+				</ui:fragment>
+			</ul>
+			</nav> </section>
+			<section id="main">
+			<div class="container">
+				<ui:insert name="content" />
+			</div>
+			</section>
+			<ui:include src="/WEB-INF/template/footer.xhtml" />
+		</div>
+
+		<h:outputScript library="primefaces" name="jquery/jquery.js" />
+		<h:outputScript name="assets/js/jquery.dropotron.min.js" />
+		<h:outputScript name="assets/js/browser.min.js" />
+		<h:outputScript name="assets/js/breakpoints.min.js" />
+		<h:outputScript name="assets/js/util.js" />
+		<h:outputScript name="assets/js/main.js" />
+	</h:body>
+</html>

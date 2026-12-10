@@ -1,0 +1,217 @@
+/* =====================================================================
+   Estilos propios de TricliniUM (se cargan además de main.css)
+   ===================================================================== */
+
+/* ---------- Botones de los formularios (alta, buscador y carta) ---------- */
+.botones-formulario {
+   	display: flex;
+   	flex-wrap: wrap;
+   	gap: 0.6em;
+   	margin: 1em 0 1.5em 0;
+}
+/* ---------- Pantalla de inicio de sesión ---------- */
+.login-contenedor {
+	display: flex;
+	justify-content: center;
+	padding: 0 1em 2em 1em;
+}
+
+.login-tarjeta.ui-card {
+	width: 100%;
+	max-width: 440px;
+	border-radius: 12px;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.10);
+	border-top: 4px solid #43bff0;
+}
+
+.login-tarjeta .ui-card-body {
+	padding: 2em 2em 1.5em 2em;
+}
+
+.login-tarjeta .ui-card-title {
+	text-align: center;
+	font-size: 1.6em;
+	margin-bottom: 0.3em;
+}
+
+.login-tarjeta .ui-card-title i {
+	display: block;
+	font-size: 2em;
+	color: #43bff0;
+	margin-bottom: 0.4em;
+}
+
+.login-tarjeta .ui-card-subtitle {
+	text-align: center;
+	margin-bottom: 1.5em;
+}
+
+.login-tarjeta .campo {
+	margin-bottom: 1.4em;
+}
+
+.login-tarjeta .campo > label {
+	font-weight: 600;
+	margin-bottom: 0.5em;
+}
+
+/* Campo con icono: ocupa todo el ancho y deja hueco para el icono
+   (main.css sobrescribe el padding del input) */
+.login-tarjeta .campo-icono {
+	display: block;
+	position: relative;
+	width: 100%;
+}
+
+.login-tarjeta .campo-icono input.ui-inputfield {
+	width: 100%;
+	padding-left: 2.6em;
+}
+
+.login-tarjeta .campo-icono > i {
+	color: #888;
+}
+
+/* Botones de rol ocupando todo el ancho, a partes iguales */
+.login-tarjeta .selector-rol {
+	display: flex;
+	width: 100%;
+}
+
+.login-tarjeta .selector-rol .ui-button {
+	flex: 1;
+	text-align: center;
+}
+
+/* Botón de entrar a todo el ancho */
+.login-tarjeta .boton-entrar.ui-button {
+	width: 100%;
+	margin-top: 0.6em;
+	padding: 0.3em 0;
+	font-size: 1.05em;
+}
+
+/* =====================================================================
+   Plantilla: cabecera y pie más compactos (sobrescriben main.css)
+   ===================================================================== */
+
+/* Cabecera en una sola franja: título a la izquierda, menú a la derecha */
+#header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 1em 3em;
+	text-align: left;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+#header h1 {
+	font-size: 1.8em;
+}
+
+#nav {
+	margin: 0;
+}
+
+/* Menos espacio entre la cabecera y el contenido */
+#main {
+	padding: 2.5em 0;
+}
+
+/* Pie fino */
+#footer {
+	padding: 0.5em 0;
+}
+
+#copyright {
+	margin: 0.8em 0;
+}
+
+#copyright ul.links {
+	padding: 0.5em 1.5em;
+	font-size: 0.85em;
+}
+
+/* Texto se lea bien sobre el fondo oscuro */
+#copyright ul.links li {
+	color: #c5c4c4;
+}
+
+/* ---------- Menú: usuario conectado y cierre de sesión ---------- */
+#nav .usuario-sesion {
+	font-style: normal;
+	color: #252122;
+	font-weight: 600;
+	margin-left: 1.5em;
+}
+
+#nav .usuario-sesion .rol-sesion {
+	font-weight: 400;
+	color: #858484;
+	font-size: 0.9em;
+}
+
+#nav .form-logout {
+	display: inline;
+	margin: 0;
+}
+
+#nav .enlace-logout {
+	border-radius: 5px;
+	color: #d52349;
+	text-decoration: none;
+	padding: 0.6em 1.2em;
+	font-style: normal;
+	transition: background-color .25s ease-in-out;
+}
+
+#nav .enlace-logout:hover {
+	background: #fbe9ed;
+}
+
+/* ---------- Tarjeta genérica para el contenido de las páginas ---------- */
+.tarjeta-pagina.ui-card {
+	border-radius: 12px;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+	border-top: 4px solid #43bff0;
+}
+
+.tarjeta-pagina .ui-card-title i {
+	color: #43bff0;
+	margin-right: 0.3em;
+}
+
+/* ---------- Tabla de restaurantes ---------- */
+.tabla-restaurantes .cabecera-tabla {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-weight: 600;
+}
+
+.tabla-restaurantes .nombre-restaurante {
+	font-weight: 600;
+	color: #252122;
+}
+
+.tabla-restaurantes .icono-tabla {
+	color: #43bff0;
+	margin-right: 0.3em;
+}
+
+.tabla-restaurantes .etiqueta-cocina {
+	background: #43bff0;
+	text-transform: capitalize;
+}
+
+.tabla-restaurantes .sin-precio {
+	color: #999;
+	font-style: italic;
+}
+
+.tabla-restaurantes .columna-id {
+	font-family: monospace;
+	font-size: 0.75em;
+	color: #888;
+	word-break: break-all;
+}

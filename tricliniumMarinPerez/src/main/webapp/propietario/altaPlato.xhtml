@@ -1,0 +1,86 @@
+<ui:composition template="/WEB-INF/template/template.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+	xmlns:h="http://xmlns.jcp.org/jsf/html"
+	xmlns:f="http://xmlns.jcp.org/jsf/core"
+	xmlns:p="http://primefaces.org/ui">
+
+	<!-- Texto de la pestaña del navegador -->
+	<ui:define name="title">TricliniUM - Nuevo plato</ui:define>
+
+	<!-- Mantiene marcada la opción Mis restaurantes en la topbar -->
+	<ui:param name="estiloMisRestaurantes" value="current" />
+
+	<!-- Recoge el id del restaurante de la URL y comprueba que es del usuario antes de pintar la página -->
+	<ui:define name="metadata">
+		<f:metadata>
+			<f:viewParam name="id" value="#{altaPlatoBean.idRestaurante}" />
+			<f:viewAction action="#{altaPlatoBean.cargarRestaurante}" />
+		</f:metadata>
+	</ui:define>
+
+	<!-- Contenido dentro de la plantilla -->
+	<ui:define name="content">
+
+		<!-- Tarjeta con título y subtítulo -->
+		<p:card styleClass="tarjeta-pagina">
+			<f:facet name="title">
+				<i class="pi pi-plus-circle" /> Nuevo plato
+			</f:facet>
+			<f:facet name="subtitle">
+				<!-- El nombre del restaurante solo se muestra si es del usuario -->
+				<h:outputText value="Restaurante: #{altaPlatoBean.nombreRestaurante}"
+					rendered="#{altaPlatoBean.permitido}" />
+			</f:facet>
+
+			<!-- Formulario para mandar al servidor -->
+			<h:form id="formPlato">
+
+				<!-- Zona donde se muestran los errores, también el de restaurante que no es del usuario -->
+				<p:messages id="mensajes" closable="true" />
+
+				<!-- panelGrid con 2 columnas: etiqueta izq campo der. Solo se pinta si el restaurante es del usuario -->
+				<p:panelGrid columns="2" layout="tabular" styleClass="formulario-alta"
+					rendered="#{altaPlatoBean.permitido}">
+
+					<!-- Campo Nombre, es requerido -->
+					<p:outputLabel for="nombre" value="Nombre" />
+					<p:inputText id="nombre" value="#{altaPlatoBean.nombre}"
+						required="true" requiredMessage="El nombre es obligatorio." />
+
+					<!-- Campo Categoría, es requerido, texto libre -->
+					<p:outputLabel for="categoria" value="Categoría" />
+					<p:inputText id="categoria" value="#{altaPlatoBean.categoria}"
+						placeholder="Por ejemplo: Entrantes" required="true"
+						requiredMessage="La categoría es obligatoria." />
+
+					<!-- Campo Descripción, es requerido rows 3 para varias lineas -->
+					<p:outputLabel for="descripcion" value="Descripción" />
+					<p:inputTextarea id="descripcion" value="#{altaPlatoBean.descripcion}"
+						rows="3" required="true" requiredMessage="La descripción es obligatoria." />
+
+					<!-- Campo Precio: inputNumber admite coma decimal y muestra el símbolo del euro.
+					     Si no se rellena llega null y si es menor que 0.01 sale el validatorMessage -->
+					<p:outputLabel for="precio" value="Precio" />
+					<p:inputNumber id="precio" value="#{altaPlatoBean.precio}"
+						decimalPlaces="2" decimalSeparator="," thousandSeparator="."
+						symbol=" €" symbolPosition="s" minValue="0.01" maxValue="9999.99"
+						required="true" requiredMessage="El precio es obligatorio."
+						validatorMessage="El precio debe ser mayor que 0." />
+				</p:panelGrid>
+
+				<div class="botones-formulario">
+					<!-- Botón de enviar: valida los campos y, si todo está bien, llama al método crear del bean.
+					     Solo aparece si el restaurante es del usuario -->
+					<p:commandButton value="Añadir plato" icon="pi pi-check"
+						action="#{altaPlatoBean.crear}" update="mensajes"
+						rendered="#{altaPlatoBean.permitido}" />
+
+					<!-- Botón de cancelar: enlace de navegación, vuelve a Mis restaurantes -->
+					<p:button value="Cancelar" icon="pi pi-times"
+						outcome="/propietario/restaurantes.xhtml" styleClass="ui-button-secondary" />
+				</div>
+			</h:form>
+		</p:card>
+	</ui:define>
+</ui:composition>
